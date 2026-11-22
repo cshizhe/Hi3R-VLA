@@ -1,11 +1,14 @@
 # Hi3R-VLA: Grounding Semantics and Actions in 3D
 
-[**Project page**](https://cshizhe.github.io/projects/hi3r_vla.html) |
-[**Training data**](https://huggingface.co/datasets/cshizhe/hi3r_robot_rgbd_data) |
-[**Checkpoints**](https://huggingface.co/cshizhe/hi3r_checkpoints)
+Official implementation of **Hi3R-VLA**, a 3D-aware vision-language-action policy for robot manipulation.
 
-Official implementation of **Hi3R-VLA**, a 3D-aware vision-language-action policy for robot
-manipulation. <!-- TODO: paper link. -->
+<p align="center">
+  <a href="https://cshizhe.github.io/projects/hi3r_vla.html"><img src="https://img.shields.io/badge/Project-Webpage-0F172A?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Project Webpage"></a>
+  <!-- TODO: replace href with arXiv link. -->
+  <a href="https://cshizhe.github.io/projects/hi3r_vla.html"><img src="https://img.shields.io/badge/Paper-arXiv-B31B1B?style=for-the-badge&logo=arxiv&logoColor=white" alt="Paper"></a>
+  <a href="https://huggingface.co/cshizhe/hi3r_vla"><img src="https://img.shields.io/badge/Checkpoints-Hugging_Face-F59E0B?style=for-the-badge&logo=huggingface&logoColor=white" alt="Checkpoints"></a>
+  <a href="https://huggingface.co/datasets/cshizhe/hi3r_robot_rgbd_data"><img src="https://img.shields.io/badge/Dataset-Hugging_Face-0284C7?style=for-the-badge&logo=huggingface&logoColor=white" alt="Training Data"></a>
+</p>
 
 <p align="center">
   <img src="assets/figures/teaser.png" alt="Hi3R-VLA overview and performance across benchmarks" width="100%">
@@ -89,10 +92,10 @@ Architecture ablations use the same entry point with `--model-overrides KEY=VALU
 ## Checkpoints
 
 The trained checkpoints are on the Hugging Face Hub at
-[cshizhe/hi3r_checkpoints](https://huggingface.co/cshizhe/hi3r_checkpoints):
+[cshizhe/hi3r_vla](https://huggingface.co/cshizhe/hi3r_vla):
 
 ```bash
-hf download cshizhe/hi3r_checkpoints --local-dir checkpoints
+hf download cshizhe/hi3r_vla --local-dir checkpoints
 ```
 
 
