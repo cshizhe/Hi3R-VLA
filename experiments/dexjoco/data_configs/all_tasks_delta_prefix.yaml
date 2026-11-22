@@ -1,0 +1,70 @@
+# all_tasks_delta.yaml with the next-state xyz prefix: actions [A,T,28] = [next TCP xyz (state stats), delta 25].
+# The prefix gives every action token a metric position for the controller's position encoding;
+# it is dropped at inference.
+
+lerobot_datasets:
+  - &dexjoco_single_arm
+    repo_id: click_mouse
+    episodes: null
+    unsuccessful_episodes: drop      # mask keeps failed replays with masked losses; train trains on them
+    root: robot_data/dexjoco/lerobot_rgbd
+    class_name: DexjocoRGBDDataset
+    select_video_keys: [observation.images.front, observation.images.ego_right, observation.images.wrist]
+    select_state_keys: [observation.state]
+    select_action_keys: [action]
+    converted_rot_type: rot6d
+    is_action_eef: true
+    is_delta_action: true
+    prepend_next_state_xyz: true
+    points_workspace:
+      X_BBOX: [-0.2, 1.0]
+      Y_BBOX: [-1.0, 1.0]
+      Z_BBOX: [0.0, 1.1]
+    max_npoints: 4096
+    voxel_size: 0.01
+    point_radius_outlier_removal:
+      radius_m: 0.025
+      min_neighbors: 2
+      min_remaining_points: 128
+    augment_pc_rot: 0
+    rgbd_augmentation:
+      output_size: [256, 256]
+      crop_scale: [1.0, 1.0]
+      brightness: 0.2
+      contrast: 0.2
+      saturation: 0.2
+      depth_noise_std_m: 0.0
+    # Delta-action stats, shared with all_tasks_delta_prefix.yaml (the prefix uses state stats);
+    # generate with data_prep/prepare_rgbd_state_action_stats.py --data-config all_tasks_delta.yaml.
+    state_action_norm_file: robot_data/dexjoco/lerobot_rgbd/stats/all_tasks_rot6d_delta.json
+    point_cache_dir: robot_data/dexjoco/lerobot_rgbd/point_cache
+    weight: null
+
+  - <<: *dexjoco_single_arm
+    repo_id: fold_glasses
+
+  - <<: *dexjoco_single_arm
+    repo_id: hammer_nail
+
+  - <<: *dexjoco_single_arm
+    repo_id: pick_bucket
+
+  - <<: *dexjoco_single_arm
+    repo_id: pinch_tongs
+
+  - <<: *dexjoco_single_arm
+    repo_id: water_plant
+
+  - &dexjoco_bimanual
+    <<: *dexjoco_single_arm
+    repo_id: bimanual_assembly
+    select_video_keys: [observation.images.ego, observation.images.wrist_left, observation.images.wrist_right]
+
+  - <<: *dexjoco_bimanual
+    repo_id: bimanual_hanoi
+
+  - <<: *dexjoco_bimanual
+    repo_id: bimanual_microwave_cook
+
+  - <<: *dexjoco_bimanual
+    repo_id: bimanual_photograph

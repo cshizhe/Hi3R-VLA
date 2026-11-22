@@ -1,0 +1,45 @@
+# Full DROID OCo3D pretraining export (35238 episodes, 10.1M frames; franka_robotiq, 15 fps,
+# 180x320 RGB-D, world = robot base). Raw state/action 8/8 (xyz, quat xyzw, gripper -1 open /
+# +1 closed); rot6d 10/10; XYZ-prefixed action 13.
+# Only the two exterior cameras carry depth; wrist (index 2) is RGB-only: no points, all-false visibility,
+# its view reaches the model only through controller_image_cameras (e.g. [2] or all).
+# EEF xyz over all episodes (meta/episodes_stats.jsonl): x -0.17..0.99, y -0.93..0.88, z -0.38..1.05 m;
+# 0.1/99.9 percentiles of the per-episode min/max: x -0.01..0.97, y -0.75..0.69, z -0.34..0.94 m.
+# The workspace contains the full EEF range plus the table and drops the floor and far background; check it
+# with viz_scripts/visualize_lerobot_rgbd.py --workspace (experiments/droid/README.md).
+
+lerobot_datasets:
+  - repo_id: DROID_pretraining_pointact-format
+    episodes: null
+    root: robot_data/droid/lerobot_rgbd
+    unsuccessful_episodes: drop      # mask keeps failed replays with masked losses; train trains on them
+    class_name: LeRobotRGBDDataset
+    select_video_keys: [observation.images.exterior_1, observation.images.exterior_2, observation.images.wrist]
+    select_state_keys: [observation.state]
+    select_action_keys: [action]
+    converted_rot_type: rot6d
+    is_action_eef: true
+    is_delta_action: true
+    prepend_next_state_xyz: true
+    points_workspace:
+      X_BBOX: [-0.2, 1.1]
+      Y_BBOX: [-1.0, 1.0]
+      Z_BBOX: [-0.4, 1.1]
+    max_npoints: 4096
+    voxel_size: 0.01
+    point_radius_outlier_removal:
+      radius_m: 0.025
+      min_neighbors: 2
+      min_remaining_points: 128
+    augment_pc_rot: 0
+    rgbd_augmentation:
+      output_size: null  # keep the native 180x320 grid
+      crop_scale: [1.0, 1.0]
+      brightness: 0.2
+      contrast: 0.2
+      saturation: 0.2
+      depth_noise_std_m: 0.0
+    state_action_norm_file: robot_data/droid/pointact_rgbd/stats/droid_pretraining_rot6d.json
+    # One cache file per frame would be ~10M files here; enable only with the inode/space budget for it.
+    point_cache_dir: null
+    weight: null

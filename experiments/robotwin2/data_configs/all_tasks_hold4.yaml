@@ -1,0 +1,195 @@
+# The 50 RoboTwin 2.0 tasks (robotwin2_utils.tasks.TASKS), official demo_clean seeds re-rendered. Raw
+# state/action 28 = [left14, right14], per arm [eef xyz, eef quat xyzw, gripper, joint0..5]; RobotwinRGBDDataset
+# splits them per arm (slot 0 = left, slot 1 = right; arm ids (1, 0) so that id 0 = right as in DexJoCo):
+# states [2,16] (rot6d), actions [2,T,16] (absolute next-frame targets; no xyz prefix). Frame: robotwin_world
+# (SAPIEN world, z up, table top at 0.74 m, robot base at y = -0.65).
+# points_workspace is shared by every task: the table top (1.2 x 0.7 m around the origin), the arms from
+# their base and the space above; the wall at y = +1 is excluded. EEF xyz of both arms over the 49 converted
+# tasks: [-0.46, 0.56] x [-0.47, 0.19] x [0.52, 1.41] m, so z starts at 0.5. Images are the native 240x320.
+
+lerobot_datasets:
+  - &robotwin2_task
+    repo_id: adjust_bottle
+    episodes: null
+    unsuccessful_episodes: drop
+    # 4 caps the ~30-row frozen expert holds (place_can_basket, press_stapler, open_microwave, open_laptop).
+    max_hold_frames: 4
+    root: robot_data/robotwin2/lerobot_rgbd
+    class_name: RobotwinRGBDDataset
+    select_video_keys: [observation.images.head, observation.images.wrist_left, observation.images.wrist_right]
+    select_state_keys: [observation.state]
+    select_action_keys: [action]
+    converted_rot_type: rot6d
+    is_action_eef: true
+    is_delta_action: false
+    prepend_next_state_xyz: false
+    points_workspace:
+      X_BBOX: [-0.7, 0.7]
+      Y_BBOX: [-0.9, 0.6]
+      Z_BBOX: [0.5, 1.6]
+    max_npoints: 4096
+    voxel_size: 0.01
+    point_radius_outlier_removal:
+      radius_m: 0.025
+      min_neighbors: 2
+      min_remaining_points: 128
+    augment_pc_rot: 0
+    rgbd_augmentation:
+      output_size: [240, 320]
+      crop_scale: [1.0, 1.0]
+      brightness: 0.2
+      contrast: 0.2
+      saturation: 0.2
+      depth_noise_std_m: 0.0
+    # Generate with data_prep/prepare_rgbd_state_action_stats.py --data-config <this file> before training.
+    state_action_norm_file: robot_data/robotwin2/lerobot_rgbd/stats/all_tasks_rot6d.json
+    point_cache_dir: robot_data/robotwin2/lerobot_rgbd/point_cache
+    weight: null
+
+  - <<: *robotwin2_task
+    repo_id: beat_block_hammer
+
+  - <<: *robotwin2_task
+    repo_id: blocks_ranking_rgb
+
+  - <<: *robotwin2_task
+    repo_id: blocks_ranking_size
+
+  - <<: *robotwin2_task
+    repo_id: click_alarmclock
+
+  - <<: *robotwin2_task
+    repo_id: click_bell
+
+  - <<: *robotwin2_task
+    repo_id: dump_bin_bigbin
+
+  - <<: *robotwin2_task
+    repo_id: grab_roller
+
+  - <<: *robotwin2_task
+    repo_id: handover_block
+
+  - <<: *robotwin2_task
+    repo_id: handover_mic
+
+  - <<: *robotwin2_task
+    repo_id: hanging_mug
+
+  - <<: *robotwin2_task
+    repo_id: lift_pot
+
+  - <<: *robotwin2_task
+    repo_id: move_can_pot
+
+  - <<: *robotwin2_task
+    repo_id: move_pillbottle_pad
+
+  - <<: *robotwin2_task
+    repo_id: move_playingcard_away
+
+  - <<: *robotwin2_task
+    repo_id: move_stapler_pad
+
+  - <<: *robotwin2_task
+    repo_id: open_laptop
+
+  - <<: *robotwin2_task
+    repo_id: open_microwave
+
+  - <<: *robotwin2_task
+    repo_id: pick_diverse_bottles
+
+  - <<: *robotwin2_task
+    repo_id: pick_dual_bottles
+
+  - <<: *robotwin2_task
+    repo_id: place_a2b_left
+
+  - <<: *robotwin2_task
+    repo_id: place_a2b_right
+
+  - <<: *robotwin2_task
+    repo_id: place_bread_basket
+
+  - <<: *robotwin2_task
+    repo_id: place_bread_skillet
+
+  - <<: *robotwin2_task
+    repo_id: place_burger_fries
+
+  - <<: *robotwin2_task
+    repo_id: place_can_basket
+
+  - <<: *robotwin2_task
+    repo_id: place_cans_plasticbox
+
+  - <<: *robotwin2_task
+    repo_id: place_container_plate
+
+  - <<: *robotwin2_task
+    repo_id: place_dual_shoes
+
+  - <<: *robotwin2_task
+    repo_id: place_empty_cup
+
+  - <<: *robotwin2_task
+    repo_id: place_fan
+
+  - <<: *robotwin2_task
+    repo_id: place_mouse_pad
+
+  - <<: *robotwin2_task
+    repo_id: place_object_basket
+
+  - <<: *robotwin2_task
+    repo_id: place_object_scale
+
+  - <<: *robotwin2_task
+    repo_id: place_object_stand
+
+  - <<: *robotwin2_task
+    repo_id: place_phone_stand
+
+  - <<: *robotwin2_task
+    repo_id: place_shoe
+
+  - <<: *robotwin2_task
+    repo_id: press_stapler
+
+  - <<: *robotwin2_task
+    repo_id: put_bottles_dustbin
+
+  - <<: *robotwin2_task
+    repo_id: put_object_cabinet
+
+  - <<: *robotwin2_task
+    repo_id: rotate_qrcode
+
+  - <<: *robotwin2_task
+    repo_id: scan_object
+
+  - <<: *robotwin2_task
+    repo_id: shake_bottle
+
+  - <<: *robotwin2_task
+    repo_id: shake_bottle_horizontally
+
+  - <<: *robotwin2_task
+    repo_id: stack_blocks_three
+
+  - <<: *robotwin2_task
+    repo_id: stack_blocks_two
+
+  - <<: *robotwin2_task
+    repo_id: stack_bowls_three
+
+  - <<: *robotwin2_task
+    repo_id: stack_bowls_two
+
+  - <<: *robotwin2_task
+    repo_id: stamp_seal
+
+  - <<: *robotwin2_task
+    repo_id: turn_switch
+

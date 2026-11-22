@@ -1,0 +1,40 @@
+# HybridVLA-10Tasks (assets/rlbench/hybridvla_10tasks.json): ten taskvars, 100 demos each, merged
+# into one keystep repo with the front RGB-D camera only.
+# Raw state/action 8/8 (xyz + quat xyzw + gripper_open); rot6d 10/10. Actions are the next
+# keyframe's absolute EEF pose, including the terminal kN -> kN stop transition.
+# Keystep data needs one-step actions: train with --model-overrides action_chunk_size=1.
+
+lerobot_datasets:
+  - repo_id: hybridvla_10tasks
+    episodes: null
+    root: robot_data/rlbench/lerobot_rgbd
+    unsuccessful_episodes: drop      # mask keeps failed replays with masked losses; train trains on them
+    class_name: LeRobotRGBDDataset
+    select_video_keys: [observation.images.front]
+    select_state_keys: [observation.state]
+    select_action_keys: [action]
+    converted_rot_type: rot6d
+    is_action_eef: true
+    is_delta_action: false
+    points_workspace:
+      X_BBOX: [-0.5, 1.5]
+      Y_BBOX: [-1.0, 1.0]
+      Z_BBOX: [0.751, 2.0]
+    max_npoints: 4096
+    voxel_size: 0.01
+    point_radius_outlier_removal:
+      radius_m: 0.025
+      min_neighbors: 2
+      min_remaining_points: 128
+    augment_pc_rot: 0
+    rgbd_augmentation:
+      output_size: [256, 256]
+      crop_scale: [1.0, 1.0]
+      brightness: 0.2
+      contrast: 0.2
+      saturation: 0.2
+      depth_noise_std_m: 0.0
+    # Generate with data_prep/prepare_rgbd_state_action_stats.py before training (experiments/rlbench/README.md).
+    state_action_norm_file: robot_data/rlbench/lerobot_rgbd/hybridvla_10tasks/stats/rot6d.json
+    point_cache_dir: robot_data/rlbench/lerobot_rgbd/hybridvla_10tasks/point_cache
+    weight: null

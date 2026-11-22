@@ -1,0 +1,49 @@
+# The 4 DexSuite tasks with the UMI gripper (9-D raw, 11-D per-arm rot6d); every setting as in all_tasks.yaml.
+# Its stats file is computed from this config:
+#   python data_prep/prepare_rgbd_state_action_stats.py --data-config <this file> \
+#     --output-file robot_data/dexsuite/lerobot_rgbd/stats/umi_rot6d_absolute.json
+
+lerobot_datasets:
+  - &task
+    repo_id: lift_franka_franka_umi_tacticle
+    episodes: null
+    unsuccessful_episodes: drop
+    root: robot_data/dexsuite/lerobot_rgbd
+    class_name: DexsuiteRGBDDataset
+    select_video_keys: [observation.images.front, observation.images.wrist]
+    select_state_keys: [observation.state]
+    select_action_keys: [action.absolute]
+    converted_rot_type: rot6d
+    is_action_eef: true
+    is_delta_action: false
+    prepend_next_state_xyz: false
+    points_workspace:
+      X_BBOX: [-0.05, 0.9]
+      Y_BBOX: [-0.65, 0.65]
+      Z_BBOX: [0.0, 0.9]
+    max_npoints: 4096
+    voxel_size: 0.01
+    point_radius_outlier_removal:
+      radius_m: 0.025
+      min_neighbors: 2
+      min_remaining_points: 128
+    augment_pc_rot: 0
+    rgbd_augmentation:
+      output_size: [256, 256]
+      crop_scale: [1.0, 1.0]
+      brightness: 0.2
+      contrast: 0.2
+      saturation: 0.2
+      depth_noise_std_m: 0.0
+    state_action_norm_file: robot_data/dexsuite/lerobot_rgbd/stats/umi_rot6d_absolute.json
+    point_cache_dir: robot_data/dexsuite/lerobot_rgbd/point_cache
+    weight: null
+
+  - <<: *task
+    repo_id: push_franka_franka_umi_tacticle
+
+  - <<: *task
+    repo_id: pick_place_franka_franka_umi_tacticle
+
+  - <<: *task
+    repo_id: stack_franka_franka_umi_tacticle

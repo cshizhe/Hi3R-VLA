@@ -1,0 +1,145 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hi3r-vla"
+version = "0.1.0"
+description = "Official implementation of Hi3R-VLA"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Shizhe Chen" },
+]
+keywords = ["embodied-ai", "robot-learning", "vision-language-action", "point-cloud"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    # Hugging Face, LeRobot, and training framework
+    "datasets>=2.19.0,<=3.6.0",
+    "huggingface-hub[cli]>=1.0.0",
+    "lerobot>=0.3.3,<=0.3.4",
+    "transformers==5.5.4",
+    "accelerate>=1.10.1",
+    "tensorboardX",
+
+    # PyTorch runtime
+    "torch==2.7.0",
+    "torchvision>=0.21.0",
+    "torchcodec>=0.2.1; sys_platform != 'win32' and (sys_platform != 'linux' or (platform_machine != 'aarch64' and platform_machine != 'arm64' and platform_machine != 'armv7l')) and (sys_platform != 'darwin' or platform_machine != 'x86_64')",
+
+    # Point Transformer V3 (Utonia) backbone; spconv, torch-scatter and flash-attn need
+    # CUDA-matched wheels, see INSTALLATION.md.
+    "timm==1.0.9",
+    "addict",
+
+    # Numeric, video, and data formats
+    "numpy==1.26.4",
+    "scipy",
+    "av>=14.2.0",
+    "pyarrow",
+    "pandas",
+    "lmdb",
+    "pyyaml",
+    "easydict",
+    "packaging>=24.2",
+
+    # Policy server-client IPC and CLI
+    "msgpack",
+    "msgpack_numpy",
+    "pyzmq",
+    "tyro",
+
+    # Evaluation clients and data preparation
+    "einops>=0.8.0",
+    "filelock>=3.13.0",
+    "imageio",
+    "imageio-ffmpeg",
+    "jsonlines>=4.0.0",
+    "opencv-python-headless>=4.9.0",
+    "pillow",
+    "termcolor",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+# Interactive dataset visualization
+viz = ["matplotlib", "plotly>=5.0"]
+
+# ---------------- Tool Configurations ----------------
+[tool.setuptools.packages.find]
+include = ["hi3r_vla*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 110
+exclude = ["assets/*"]
+
+[tool.ruff.lint]
+# E, W: pycodestyle errors and warnings
+# F: PyFlakes
+# I: isort
+# UP: pyupgrade
+# B: flake8-bugbear (good practices, potential bugs)
+# C4: flake8-comprehensions (more concise comprehensions)
+# A: flake8-builtins (shadowing builtins)
+# SIM: flake8-simplify
+# RUF: Ruff-specific rules
+# D: pydocstyle (for docstring style/formatting)
+# S: flake8-bandit (some security checks, complements Bandit)
+# T20: flake8-print (discourage print statements in production code)
+# N: pep8-naming
+# TODO: Uncomment rules when ready to use
+select = [
+    "E", "W", "F", "I", "B", "C4", "T20", "N" # "SIM", "A", "S", "D", "RUF", "UP"
+]
+ignore = [
+    "E501", # Line too long
+    "T201", # Print statement found
+    "T203", # Pprint statement found
+    "B008", # Perform function call in argument defaults
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401", "F403"]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+known-first-party = ["hi3r_vla"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+docstring-code-format = true
+
+[tool.bandit]
+exclude_dirs = [
+    "tests",
+    "experiments",
+]
+skips = ["B101", "B311", "B404", "B603", "B615"]
+
+[tool.typos]
+default.extend-ignore-re = [
+    "(?Rm)^.*(#|//)\\s*spellchecker:disable-line$",                      # spellchecker:disable-line
+    "(?s)(#|//)\\s*spellchecker:off.*?\\n\\s*(#|//)\\s*spellchecker:on", # spellchecker:<on|off>
+]
+default.extend-ignore-identifiers-re = [
+    # Add individual words here to ignore them
+    "2nd",
+    "pn",
+    "ser",
+    "ein",
+    "thw",
+    "THW",
+]

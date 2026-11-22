@@ -1,0 +1,133 @@
+# Data-efficiency split of all_tasks_absolute.yaml: 5 successful demos per task (120 episodes, 32407 frames).
+# Episodes are the first 5 of a per-task random permutation of the successful episodes
+# (numpy default_rng(0), tasks in this file's order), so the 5/10/25 splits are nested.
+# Normalization stats are the shared all-task file, as in all_tasks_absolute.yaml.
+
+lerobot_datasets:
+  - &robocasa24_defaults
+    repo_id: PnPCounterToCab
+    episodes: [2, 4, 19, 22, 45]
+    root: robot_data/robocasa24/lerobot_rgbd
+    unsuccessful_episodes: drop      # mask keeps failed replays with masked losses; train trains on them
+    class_name: RoboCasaRGBDDataset
+    select_video_keys: [observation.images.left, observation.images.right, observation.images.wrist]
+    select_state_keys: [observation.state]
+    select_action_keys: [action.absolute]
+    converted_rot_type: rot6d
+    is_action_eef: true
+    is_delta_action: false
+    prepend_next_state_xyz: false
+    points_workspace:
+      X_BBOX: [-0.5, 1.0]
+      Y_BBOX: [-0.8, 0.8]
+      Z_BBOX: [-0.1, 1.2]
+    max_npoints: 4096
+    voxel_size: 0.01
+    point_radius_outlier_removal:
+      radius_m: 0.025
+      min_neighbors: 2
+      min_remaining_points: 128
+    augment_pc_rot: 0
+    rgbd_augmentation:
+      output_size: [256, 256]
+      crop_scale: [1.0, 1.0]
+      brightness: 0.2
+      contrast: 0.2
+      saturation: 0.2
+      depth_noise_std_m: 0.0
+    # Generate shared statistics over this config before training.
+    state_action_norm_file: robot_data/robocasa24/lerobot_rgbd/stats/all_tasks_rot6d_absolute.json
+    point_cache_dir: robot_data/robocasa24/lerobot_rgbd/point_cache
+    weight: null
+
+  - <<: *robocasa24_defaults
+    repo_id: PnPCabToCounter
+    episodes: [5, 7, 21, 25, 37]
+
+  - <<: *robocasa24_defaults
+    repo_id: PnPCounterToSink
+    episodes: [4, 6, 22, 33, 34]
+
+  - <<: *robocasa24_defaults
+    repo_id: PnPSinkToCounter
+    episodes: [32, 37, 39, 41, 45]
+
+  - <<: *robocasa24_defaults
+    repo_id: PnPCounterToMicrowave
+    episodes: [14, 20, 31, 40, 43]
+
+  - <<: *robocasa24_defaults
+    repo_id: PnPMicrowaveToCounter
+    episodes: [5, 22, 31, 40, 44]
+
+  - <<: *robocasa24_defaults
+    repo_id: PnPCounterToStove
+    episodes: [3, 18, 20, 27, 49]
+
+  - <<: *robocasa24_defaults
+    repo_id: PnPStoveToCounter
+    episodes: [4, 8, 15, 26, 43]
+
+  - <<: *robocasa24_defaults
+    repo_id: OpenSingleDoor
+    episodes: [1, 13, 15, 43, 49]
+
+  - <<: *robocasa24_defaults
+    repo_id: CloseSingleDoor
+    episodes: [14, 32, 38, 39, 41]
+
+  - <<: *robocasa24_defaults
+    repo_id: OpenDoubleDoor
+    episodes: [18, 21, 23, 27, 46]
+
+  - <<: *robocasa24_defaults
+    repo_id: CloseDoubleDoor
+    episodes: [2, 18, 24, 41, 48]
+
+  - <<: *robocasa24_defaults
+    repo_id: OpenDrawer
+    episodes: [4, 6, 34, 40, 41]
+
+  - <<: *robocasa24_defaults
+    repo_id: CloseDrawer
+    episodes: [2, 6, 14, 22, 45]
+
+  - <<: *robocasa24_defaults
+    repo_id: TurnOnSinkFaucet
+    episodes: [26, 28, 32, 36, 38]
+
+  - <<: *robocasa24_defaults
+    repo_id: TurnOffSinkFaucet
+    episodes: [6, 11, 20, 29, 30]
+
+  - <<: *robocasa24_defaults
+    repo_id: TurnSinkSpout
+    episodes: [2, 16, 18, 30, 35]
+
+  - <<: *robocasa24_defaults
+    repo_id: TurnOnStove
+    episodes: [10, 19, 25, 34, 40]
+
+  - <<: *robocasa24_defaults
+    repo_id: TurnOffStove
+    episodes: [9, 13, 29, 38, 49]
+
+  - <<: *robocasa24_defaults
+    repo_id: CoffeeSetupMug
+    episodes: [8, 19, 20, 21, 49]
+
+  - <<: *robocasa24_defaults
+    repo_id: CoffeeServeMug
+    episodes: [6, 10, 26, 35, 46]
+
+  - <<: *robocasa24_defaults
+    repo_id: CoffeePressButton
+    episodes: [1, 6, 17, 20, 47]
+
+  - <<: *robocasa24_defaults
+    repo_id: TurnOnMicrowave
+    episodes: [5, 21, 28, 29, 31]
+
+  - <<: *robocasa24_defaults
+    repo_id: TurnOffMicrowave
+    episodes: [2, 11, 13, 25, 46]

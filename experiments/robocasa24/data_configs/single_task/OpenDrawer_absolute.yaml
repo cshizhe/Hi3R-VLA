@@ -1,0 +1,42 @@
+# Human-50 absolute EEF goals (action.absolute): raw state/action 9/13; rot6d 11/15; no xyz prefix.
+# Rotation augmentation includes base XY velocity commands.
+# episodes: null loads every episode; failed replays (episode.success column) are dropped.
+
+lerobot_datasets:
+  - repo_id: OpenDrawer
+    episodes: null
+    root: robot_data/robocasa24/lerobot_rgbd
+    unsuccessful_episodes: drop      # mask keeps failed replays with masked losses; train trains on them
+    class_name: RoboCasaRGBDDataset
+    select_video_keys: [observation.images.left, observation.images.right, observation.images.wrist]
+    select_state_keys: [observation.state]
+    select_action_keys: [action.absolute]
+    converted_rot_type: rot6d
+    is_action_eef: true
+    is_delta_action: false
+    prepend_next_state_xyz: false
+    points_workspace:
+      X_BBOX: [-0.5, 1.0]
+      Y_BBOX: [-0.8, 0.8]
+      Z_BBOX: [-0.1, 1.2]
+    # points_workspace:
+    #   X_BBOX: [-0.1, 0.5]
+    #   Y_BBOX: [-0.8, 0.7]
+    #   Z_BBOX: [0.0, 0.7]
+    max_npoints: 4096 # 4096, 8192, 16384
+    voxel_size: 0.01
+    point_radius_outlier_removal:
+      radius_m: 0.025
+      min_neighbors: 2
+      min_remaining_points: 128
+    augment_pc_rot: 0
+    rgbd_augmentation:
+      output_size: [256, 256]
+      crop_scale: [1.0, 1.0]
+      brightness: 0.2
+      contrast: 0.2
+      saturation: 0.2
+      depth_noise_std_m: 0.0
+    state_action_norm_file: robot_data/robocasa24/lerobot_rgbd/stats/all_tasks_rot6d_absolute.json
+    point_cache_dir: robot_data/robocasa24/lerobot_rgbd/point_cache
+    weight: null

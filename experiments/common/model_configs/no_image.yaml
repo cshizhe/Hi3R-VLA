@@ -1,0 +1,67 @@
+# Hi3R-VLA ablation: no image features in the point backbone or the controller (text only).
+# Keys are Hi3RVLAConfig arguments (hi3r_vla/model/configuration_hi3r_vla.py)
+
+# -- action/state interface (padding must match the processor) --
+action_chunk_size: 32
+max_action_dim: 32
+max_state_dim: 64
+max_num_arms: 2                              # arm slots
+use_robot_state: True
+action_loss_weights: [1.0, 1.0, 1.0]         # per action dimension; trailing dimensions use 1
+
+# -- SigLIP2 text + image encoder --
+# Any fixed-resolution SigLIP2 checkpoint, e.g. siglip2-base-patch16-224, siglip2-so400m-patch14-384.
+siglip_model_name: google/siglip2-so400m-patch16-256
+# Vision blocks fused into the per-point image feature; negative indices count from the end.
+# [-1] is the final block after post_layernorm (HF last_hidden_state); e.g. [-21, -14, -7, -1] mixes depths.
+siglip_visual_block_indices: [-1]            # blocks averaged into the image map; -1 = last
+siglip_input_size: null                      # letterboxed (H, W); null = native size
+# PTv3 image injection: input = E0, encoder = E0-E4, encoder_decoder = E0-E4 and D3-D0.
+image_injection_mode: none                   # none | input | encoder | encoder_decoder
+# A point is visible in a camera if |point_depth - observed_depth| <= abs + rel * point_depth.
+visibility_abs_tolerance: 0.02
+visibility_rel_tolerance: 0.02
+
+# -- PTv3 point backbone (Utonia encoder shape) --
+voxel_size: 0.01
+ptv3_stride: [2, 2, 2, 2]
+ptv3_enc_depths: [3, 3, 3, 12, 3]
+ptv3_enc_channels: [54, 108, 216, 432, 576]
+ptv3_enc_num_heads: [3, 6, 12, 24, 32]
+ptv3_dec_depths: [0, 0, 0, 0]                # 0 = GridUnpooling only, no decoder blocks
+ptv3_dec_channels: [108, 108, 216, 432]
+ptv3_dec_num_heads: [6, 6, 12, 24]
+ptv3_patch_size: 1024
+ptv3_enable_flash: True
+ptv3_bf16_autocast: True
+ptv3_rope_base: 10.0                         # patch-attention RoPE; 10 = pretrained Utonia
+ptv3_rope_coord_scale: 1.0                   # fastest frequency (rad/m); 1 = pretrained Utonia
+ptv3_cpe_pre_norm: False                     # LayerNorm before the CPE spconv
+
+# -- point memory -> controller tokens --
+point_memory_mode: all_scales_seq            # e4 | d0 | all_scales | all_scales_seq
+point_text_conditioning: adaln               # none | cross_attention | adaln
+
+# -- controller spatial encoding --
+controller_position_encoding: rope           # none | mlp | rope
+controller_point_value_position: False       # [mlp|rope] point geometry in attention V
+controller_rope_base: 100.0                  # [rope] no wrap over extent D: base >= (scale*D/pi)^(P/(P-1)), P=head_dim//6
+controller_rope_coord_scale: 50.0            # [rope] fastest frequency (rad/m)
+controller_position_num_frequencies: 16      # [mlp] Fourier frequencies per axis
+controller_position_min_wavelength: 0.02     # [mlp] finest wavelength (m)
+controller_position_max_wavelength: 4.0      # [mlp] coarsest wavelength (m)
+
+# -- controller image memory --
+controller_image_cameras: []                 # camera indices (select_video_keys order) or all; [] = off
+controller_image_max_cameras: null           # camera slots when cameras is all; ignored otherwise
+controller_image_token_grid: null            # [h, w] pooled tokens per camera; null = native grid
+
+# -- flow-matching action controller --
+controller_hidden_size: 512
+controller_num_blocks: 15
+controller_num_heads: 8
+controller_mlp_ratio: 4.0
+controller_dropout: 0.1
+num_denoise_steps: 10                        # Euler steps at inference
+noise_beta_alpha: 1.5
+noise_beta_beta: 1.0
